@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  playwright-tests:
+    build: .
+    environment:
+      - ENV=${ENV:-qa}
+      - HEADLESS=true
+      - WORKERS=4
+    volumes:
+      - ./reports:/app/reports
+      - ./screenshots:/app/screenshots
+      - ./logs:/app/logs
+      - ./test-results:/app/test-results
+    command: npx playwright test --project=chromium
+
+  smoke-tests:
+    build: .
+    environment:
+      - ENV=${ENV:-qa}
+    volumes:
+      - ./reports:/app/reports
+    command: npx playwright test --grep @smoke --project=chromium
+
+  regression-tests:
+    build: .
+    environment:
+      - ENV=${ENV:-qa}
+    volumes:
+      - ./reports:/app/reports
+    command: npx playwright test --grep @regression --project=chromium

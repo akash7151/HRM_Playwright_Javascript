@@ -1,0 +1,17 @@
+{
+  "users": [
+    {
+      "username": "testuser_ess",
+      "password": "Test@12345",
+      "role": "ESS",
+      "employeeName": "Peter Anderson",
+      "status": "Enabled"
+    }
+  ],
+  "searchUsers": [
+    {
+      "username": "Admin",
+      "expectedInResults": true
+    }
+  ]
+}

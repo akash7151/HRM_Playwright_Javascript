@@ -1,0 +1,57 @@
+{
+  "validLogins": [
+    {
+      "role": "Admin",
+      "username": "Admin",
+      "password": "admin123",
+      "expectedUser": "Paul Collings"
+    }
+  ],
+  "invalidLogins": [
+    {
+      "scenario": "invalid_username",
+      "username": "InvalidUser",
+      "password": "admin123"
+    },
+    {
+      "scenario": "invalid_password",
+      "username": "Admin",
+      "password": "wrongpassword"
+    },
+    {
+      "scenario": "both_invalid",
+      "username": "InvalidUser",
+      "password": "wrongpassword"
+    },
+    {
+      "scenario": "blank_username",
+      "username": "",
+      "password": "admin123"
+    },
+    {
+      "scenario": "blank_password",
+      "username": "Admin",
+      "password": ""
+    },
+    {
+      "scenario": "sql_injection",
+      "username": "' OR '1'='1",
+      "password": "' OR '1'='1"
+    },
+    {
+      "scenario": "xss_attempt",
+      "username": "<script>alert('xss')</script>",
+      "password": "admin123"
+    },
+    {
+      "scenario": "long_input",
+      "username": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "password": "admin123"
+    },
+    {
+      "scenario": "special_characters",
+      "username": "!@#$%^&*()",
+      "password": "!@#$%^&*()"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "leaveRequests": [
+    {
+      "leaveType": "CAN - Personal",
+      "fromDate": "10-Jul-2026",
+      "toDate": "11-Jul-2026",
+      "comment": "Automated leave request"
+    }
+  ],
+  "searchLeave": [
+    {
+      "employeeName": "Peter Anderson"
+    }
+  ]
+}

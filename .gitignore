@@ -1,0 +1,39 @@
+
+# Dependencies
+node_modules/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Reports & artifacts
+/reports/
+/screenshots/
+/videos/
+/traces/
+/logs/
+/downloads/
+/dist/
+
+# Environment (keep templates, ignore local overrides)
+.env
+.env.local
+.env.report
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Allure
+allure-results/
+allure-report/

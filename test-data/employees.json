@@ -1,0 +1,22 @@
+{
+  "employees": [
+    {
+      "firstName": "John",
+      "lastName": "Doe",
+      "employeeId": "1001",
+      "role": "ESS"
+    },
+    {
+      "firstName": "Jane",
+      "lastName": "Smith",
+      "employeeId": "1002",
+      "role": "Admin"
+    }
+  ],
+  "searchEmployees": [
+    {
+      "name": "Peter",
+      "expectedInResults": true
+    }
+  ]
+}
