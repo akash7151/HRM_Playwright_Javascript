@@ -210,7 +210,29 @@ Runs on push/PR and nightly schedule:
 
 ### Jenkins
 
-Parameterized pipeline with `ENV`, `TEST_SUITE`, and `BROWSER` options.
+Open **http://localhost:8080** (user: `admin` / password: `admin`).
+
+| Job | Purpose |
+|-----|---------|
+| [OrangeHRM-Playwright-CI](http://localhost:8080/job/OrangeHRM-Playwright-CI/) | This Playwright + JavaScript framework |
+| OrangeHRM-Hybrid-CI | Separate Selenium Java hybrid framework |
+
+**Playwright pipeline features:**
+- Parameters: `ENV` (qa/dev/uat/staging), `TEST_SUITE` (smoke/sanity/regression/full), `BROWSER` (chromium/firefox/webkit/edge)
+- Nightly schedule: `H 2 * * *`
+- Publishes HTML/JUnit artifacts and **auto-emails reports** to `akashdake9@gmail.com` and `akashdake16@gmail.com`
+
+**One-time email setup:**
+
+1. Ensure `.env.report` exists (copy from `.env.report.example`) with a valid Gmail App Password.
+2. Optional (recommended): add Jenkins credentials `smtp-user` and `smtp-pass` under **Manage Jenkins → Credentials**.
+
+**Run a build:**
+1. Open http://localhost:8080/job/OrangeHRM-Playwright-CI/
+2. Click **Build with Parameters**
+3. Choose suite/browser → **Build**
+
+Reports are emailed automatically after the **Email Reports** stage.
 
 ### Docker
 
