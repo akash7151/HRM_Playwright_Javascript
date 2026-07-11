@@ -1,4 +1,4 @@
-const { test, expect } = require('../../src/fixtures/test-fixtures');
+const { test } = require('../../src/fixtures/test-fixtures');
 const { EnvConfig } = require('../../src/config/env.config');
 
 test.describe('Login Smoke Tests @smoke', () => {

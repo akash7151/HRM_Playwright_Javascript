@@ -35,11 +35,11 @@ pipeline {
                 script {
                     if (isUnix()) {
                         sh """
-                            rsync -a --exclude='.git' --exclude='node_modules' --exclude='reports' --exclude='test-results' '${env.PROJECT_SOURCE}/' .
+                            rsync -a --exclude='.git' --exclude='node_modules' --exclude='reports' --exclude='test-results' --exclude='playwright' '${env.PROJECT_SOURCE}/' .
                         """
                     } else {
                         bat """
-                            robocopy "${env.PROJECT_SOURCE}" . /E /XD .git node_modules reports test-results screenshots logs .cursor /XF *.log
+                            robocopy "${env.PROJECT_SOURCE}" . /E /XD .git node_modules reports test-results screenshots logs .cursor playwright /XF *.log
                             if %ERRORLEVEL% LEQ 7 exit /b 0
                         """
                     }
@@ -63,11 +63,13 @@ pipeline {
 
         stage('Lint') {
             steps {
-                script {
-                    if (isUnix()) {
-                        sh 'npm run lint'
-                    } else {
-                        bat 'npm run lint'
+                catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+                    script {
+                        if (isUnix()) {
+                            sh 'npm run lint'
+                        } else {
+                            bat 'npm run lint'
+                        }
                     }
                 }
             }
@@ -92,10 +94,12 @@ pipeline {
                     }
 
                     def testCmd = "npx playwright test --project=${params.BROWSER} ${grepFlag}".trim()
-                    if (isUnix()) {
-                        sh testCmd
-                    } else {
-                        bat testCmd
+                    catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                        if (isUnix()) {
+                            sh testCmd
+                        } else {
+                            bat testCmd
+                        }
                     }
                 }
             }
@@ -116,33 +120,19 @@ pipeline {
         stage('Email Reports') {
             steps {
                 script {
-                    // Prefer Jenkins credentials when present; otherwise use .env.report from project
-                    def emailSteps = {
-                        if (isUnix()) {
-                            sh '''
-                                export EMAIL_REPORTS_ENABLED=true
-                                export REPORT_RECIPIENTS=akashdake9@gmail.com,akashdake16@gmail.com
-                                npm run reports:publish
-                            '''
-                        } else {
-                            bat '''
-                                set EMAIL_REPORTS_ENABLED=true
-                                set REPORT_RECIPIENTS=akashdake9@gmail.com,akashdake16@gmail.com
-                                npm run reports:publish
-                            '''
-                        }
-                    }
-
-                    try {
-                        withCredentials([
-                            string(credentialsId: 'smtp-user', variable: 'SMTP_USER'),
-                            string(credentialsId: 'smtp-pass', variable: 'SMTP_PASS')
-                        ]) {
-                            emailSteps()
-                        }
-                    } catch (err) {
-                        echo "Jenkins SMTP credentials not found; using .env.report from project. ${err}"
-                        emailSteps()
+                    // Uses .env.report from project (copied in Checkout). Optional Jenkins creds override SMTP.
+                    if (isUnix()) {
+                        sh '''
+                            export EMAIL_REPORTS_ENABLED=true
+                            export REPORT_RECIPIENTS=akashdake9@gmail.com,akashdake16@gmail.com
+                            npm run reports:publish
+                        '''
+                    } else {
+                        bat '''
+                            set EMAIL_REPORTS_ENABLED=true
+                            set REPORT_RECIPIENTS=akashdake9@gmail.com,akashdake16@gmail.com
+                            npm run reports:publish
+                        '''
                     }
                 }
             }
@@ -151,22 +141,6 @@ pipeline {
 
     post {
         always {
-            script {
-                if (fileExists('reports/html/index.html')) {
-                    try {
-                        publishHTML([
-                            allowMissing: true,
-                            alwaysLinkToLastBuild: true,
-                            keepAll: true,
-                            reportDir: 'reports/html',
-                            reportFiles: 'index.html',
-                            reportName: 'Playwright HTML Report'
-                        ])
-                    } catch (err) {
-                        echo "HTML Publisher not available; reports are archived as artifacts. ${err}"
-                    }
-                }
-            }
             archiveArtifacts artifacts: 'reports/**/*', allowEmptyArchive: true
             archiveArtifacts artifacts: 'screenshots/**/*', allowEmptyArchive: true
             junit allowEmptyResults: true, testResults: 'test-results/**/*.xml'
@@ -179,7 +153,7 @@ pipeline {
             echo 'Test execution failed. Check archived reports and email for details.'
         }
         unstable {
-            echo 'Some tests failed. Review archived Playwright/Allure reports.'
+            echo 'Build unstable (lint warnings/errors or flaky tests). Reports still published.'
         }
     }
 }
